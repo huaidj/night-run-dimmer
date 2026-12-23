@@ -41,7 +41,7 @@ flowchart TD
 3. The window opens with a tray icon. With a fresh settings file, visual dim, DDC/CI, and keep-awake start off. Click **Night 75%**: every connected screen gets a 75% black overlay, the status line shows `Visual dim applies to N screen(s). Hardware DDC/CI is off.`, and the app starts keeping the system awake. Click **Restore** to remove the overlay and release keep-awake; use **Exit** to quit.
 
 > [!NOTE]
-> The application interface is English-only. This README is available in English and Simplified Chinese.
+> The application UI can be switched at runtime from the **Language** selector: **Auto (system)**, **简体中文**, or **English**. Auto follows the Windows user display language: `zh-CN`, `zh-Hans*`, `zh-SG`, and plain `zh` use Simplified Chinese; Traditional Chinese (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant*`) and all other languages fall back to English because there is no Traditional Chinese catalogue. The choice is saved as `UiLanguage`. The published v0.2.0 download predates the language selector and is English-only; build from the current source to get the switch. This README is available in English and Simplified Chinese.
 
 ## Requirements
 
@@ -57,7 +57,7 @@ flowchart TD
 - **Hardware DDC/CI (optional).** Tries real monitor brightness through Windows DDC/CI (`dxva2.dll`) and only attempts monitors that report brightness capability. A dim value of N% targets `100 − N`% hardware brightness, so **Night 75%** asks for 25% if DDC/CI is enabled. Writes are debounced for 800 ms and run in the background; the first value read per monitor is remembered for **Restore**.
 - **Keep system awake.** While checked, calls `SetThreadExecutionState` with `ES_CONTINUOUS`, `ES_SYSTEM_REQUIRED`, and `ES_DISPLAY_REQUIRED`. **Restore** and exit release it.
 - **Tray and hotkey.** `Ctrl+Shift+D` toggles visual dim; closing the window hides it to the tray; the tray menu has **Open**, **Toggle dim  Ctrl+Shift+D**, **Night 75%**, **Restore**, and **Exit**.
-- **Settings.** Saved to `%AppData%\NightRunDimmer\settings.json` 500 ms after a change and loaded at startup, including visual dim and keep-awake state. Fields: `DimPercent`, `VisualDimEnabled`, `HardwareBrightnessEnabled`, `PreventSleepEnabled`. A missing or unreadable file falls back to defaults (65%, all options off).
+- **Settings.** Saved to `%AppData%\NightRunDimmer\settings.json` 500 ms after a change and loaded at startup, including visual dim and keep-awake state. Fields: `DimPercent`, `VisualDimEnabled`, `HardwareBrightnessEnabled`, `PreventSleepEnabled`, and `UiLanguage` (`"auto"` by default, `"zh-CN"`, or `"en"`; unknown values normalize to `"auto"`). A settings file from an older version without `UiLanguage` keeps its other values and starts in Auto. Changing the language saves immediately. A missing or unreadable file falls back to defaults (65%, all options off).
 
 ## Controls
 
@@ -68,6 +68,7 @@ flowchart TD
 | **All-screen visual dim** | Enables or disables the per-screen black overlays at the slider value. |
 | **Hardware DDC/CI** | Opt-in hardware brightness. When checked, the slider also queues hardware brightness at `100 − dim`%. |
 | **Keep system awake** | Keeps the system and display awake while checked. |
+| **Language** | Switches the UI immediately between **Auto (system)**, **简体中文**, and **English**, and saves the canonical preference to `UiLanguage`. It only re-renders text and the saved status in the new language; it does not call `ApplyDim()`, touch the overlays, or queue hardware brightness writes. Auto is re-evaluated when you select it. |
 | **Dim** slider | 0–90%; sets overlay opacity and, when DDC/CI is on, the hardware target. |
 | **Exit** | Saves settings, removes overlays, releases keep-awake, and quits. It does not restore hardware brightness. |
 | `Ctrl+Shift+D` | Toggles **All-screen visual dim**; the other options keep their state. |
@@ -88,21 +89,22 @@ flowchart TD
 - **DDC/CI is best-effort.** Some monitors do not expose brightness, respond slowly, or ignore writes. The status line shows how many monitors were attempted, changed, or failed. The app does not list supported monitors in advance. Restore values are keyed by monitor description, so identical models reporting the same description are not tracked separately. The repository handoff records that per-monitor DDC/CI writes and restore were not verified on real hardware.
 - **Hotkey ownership is not checked.** The app does not check whether `RegisterHotKey` succeeded. If another program already owns `Ctrl+Shift+D`, the hotkey does nothing and shows no error; use the checkbox or tray menu.
 - **Keep-awake is a request.** It asks Windows to keep the system and display awake. It does not change power plans or override Windows policies, lid-close actions, or sleep-button settings.
-- **No auto-start, updater, per-monitor dim, or in-app language switch.** There is no installer or code signing; settings are plain JSON.
-- **Testing status.** There is no automated test suite. The 2026-05-07 handoff records a successful `dotnet build` and publish and a started EXE that stayed responsive; it did not re-verify **Night 75%**, per-monitor DDC/CI writes, or hardware restore by hand. Treat hardware brightness as experimental. No real screenshot is included in this repository; the image at the top is the app icon.
+- **No auto-start, updater, per-monitor dim, or Traditional Chinese UI.** The in-app **Language** selector changes the UI at runtime (Auto / 简体中文 / English). Auto reads the Windows user display language (not the regional format): `zh-CN`, `zh-Hans*`, `zh-SG`, and `zh` show Simplified Chinese; `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant*`, and every other language fall back to English because there is no Traditional Chinese catalogue. Auto is evaluated at startup and when you select Auto again; the app does not watch for system language changes while running. There is no installer or code signing; settings are plain JSON.
+- **Testing status.** There is no automated WinForms UI test suite. A zero-dependency pure-logic check project, `tests\UiStrings.Checks`, covers catalogue completeness, placeholder parity, language resolution, settings normalization, legacy `settings.json` compatibility, and source guards (for example, that switching language never calls `ApplyDim()`). The 2026-05-07 handoff records a successful `dotnet build` and publish and a started EXE that stayed responsive; it did not re-verify **Night 75%**, per-monitor DDC/CI writes, or hardware restore by hand. The UI language work was verified only by `dotnet build` and those logic checks: the live window, tray menu, runtime language switch, DPI layout, and real display dimming were not smoke-tested for this change. Treat hardware brightness as experimental. No real screenshot is included in this repository; the image at the top is the app icon.
 
 ## Build from source
 
 Requirements: Windows 10/11 x64 and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or newer.
 
 ```powershell
-git clone --branch v0.2.0 --depth 1 https://github.com/huaidj/night-run-dimmer.git
+git clone --depth 1 https://github.com/huaidj/night-run-dimmer.git
 Set-Location night-run-dimmer
 dotnet build
+dotnet run --project .\tests\UiStrings.Checks\UiStrings.Checks.csproj -c Release
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=false
 ```
 
-The clone command checks out the `v0.2.0` tag, the source that corresponds to the release. The executable is written to `bin\Release\net8.0-windows\win-x64\publish\NightRunDimmer.exe`. The publish command matches the repository and produces a framework-dependent single file, so the target machine needs the .NET 8 Desktop Runtime. The published v0.2.0 asset is self-contained instead.
+The clone command checks out the default branch (current source). The executable is written to `bin\Release\net8.0-windows\win-x64\publish\NightRunDimmer.exe`. The publish command matches the repository and produces a framework-dependent single file, so the target machine needs the .NET 8 Desktop Runtime. The published v0.2.0 asset is self-contained instead and was built from the `v0.2.0` tag, which predates the language selector; add `--branch v0.2.0` to the clone command to reproduce that older source. The check project has no NuGet dependencies, does not start the GUI or touch displays, prints `UiStrings.Checks: N passed, 0 failed`, and exits non-zero on any failure.
 
 The app icon is generated from `tools\Generate-AppIcon.ps1`; outputs go to `assets\`:
 
@@ -119,7 +121,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Generate-AppIcon
 ## Help and contributing
 
 - **Issues:** [github.com/huaidj/night-run-dimmer/issues](https://github.com/huaidj/night-run-dimmer/issues). Include the app version (`0.2.0`), Windows version, number of screens, whether DDC/CI was enabled (and the monitor model), steps, and the status-line text. Remove personal data and private paths from screenshots and logs.
-- **Contributing:** The source is in `MainForm.cs`, `OverlayManager.cs`, `DimOverlayForm.cs`, `MonitorBrightnessService.cs`, `PowerManager.cs`, `AppSettings.cs`, and `Program.cs`. Keep DDC/CI opt-in and hardware writes debounced in the background. Do not commit `bin/`, `obj/`, or `release/` (they are ignored). Open an issue before changing behavior or UI text. See [CHANGELOG.md](CHANGELOG.md) and the maintainer handoff [HANDOFF_20260507.md](HANDOFF_20260507.md) (Chinese) for background and known gaps.
+- **Contributing:** The source is in `MainForm.cs`, `UiStrings.cs` (UI text catalogue and language preference rules), `OverlayManager.cs`, `DimOverlayForm.cs`, `MonitorBrightnessService.cs`, `PowerManager.cs`, `AppSettings.cs`, and `Program.cs`; pure-logic checks live in `tests\UiStrings.Checks`. Keep DDC/CI opt-in and hardware writes debounced in the background, and put user-visible text in `UiStrings.cs` in both languages. Do not commit `bin/`, `obj/`, or `release/` (they are ignored). Open an issue before changing behavior or UI text. See [CHANGELOG.md](CHANGELOG.md) and the maintainer handoff [HANDOFF_20260507.md](HANDOFF_20260507.md) (Chinese) for background and known gaps.
 
 ## License and credits
 

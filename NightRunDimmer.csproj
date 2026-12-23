@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -18,5 +18,10 @@
     <Copyright>Copyright © 2026</Copyright>
     <ApplicationIcon>assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The zero-dependency checks project links UiStrings.cs/AppSettings.cs itself. -->
+    <Compile Remove="tests\**\*.cs" />
+  </ItemGroup>
 
 </Project>
