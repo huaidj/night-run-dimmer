@@ -1,12 +1,12 @@
 # Night Run Dimmer
 
-English · [简体中文](README.zh-CN.md) · [Download v0.2.0](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.0/NightRunDimmer-v0.2.0-win-x64.zip) · [Release page](https://github.com/huaidj/night-run-dimmer/releases/tag/v0.2.0)
+English · [简体中文](README.zh-CN.md) · [Download v0.2.1](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) · [Release page](https://github.com/huaidj/night-run-dimmer/releases/tag/v0.2.1)
 
 ![Night Run Dimmer app icon](assets/AppIcon.png)
 
 **A Windows tray tool for people running long AI or agent jobs overnight: it dims every connected screen and keeps the PC awake.**
 
-Version `0.2.0` · Windows 10/11 x64 · MIT License
+Version `0.2.1` · Windows 10/11 x64 · MIT License
 
 ```mermaid
 flowchart TD
@@ -27,12 +27,12 @@ flowchart TD
 
 | Platform | Release asset | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10/11 x64 | [NightRunDimmer-v0.2.0-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.0/NightRunDimmer-v0.2.0-win-x64.zip) | 60.9 MiB | `b10227bab496b63032b50955e6c5c5b7f43d27fae36105e1b6f6b2b1f3415675` |
+| Windows 10/11 x64 | [NightRunDimmer-v0.2.1-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) | 59 MiB | `1cea207620aedc5fd8679a6165fd403ca0badc5ae83d1bc4a15b2779a9c88ee7` |
 
 1. Download the ZIP and optionally verify it:
 
    ```powershell
-   Get-FileHash .\NightRunDimmer-v0.2.0-win-x64.zip -Algorithm SHA256
+   Get-FileHash .\NightRunDimmer-v0.2.1-win-x64.zip -Algorithm SHA256
    ```
 
    The output should match the SHA-256 above.
@@ -41,7 +41,7 @@ flowchart TD
 3. The window opens with a tray icon. With a fresh settings file, visual dim, DDC/CI, and keep-awake start off. Click **Night 75%**: every connected screen gets a 75% black overlay, the status line shows `Visual dim applies to N screen(s). Hardware DDC/CI is off.`, and the app starts keeping the system awake. Click **Restore** to remove the overlay and release keep-awake; use **Exit** to quit.
 
 > [!NOTE]
-> The application UI can be switched at runtime from the **Language** selector: **Auto (system)**, **简体中文**, or **English**. Auto follows the Windows user display language: `zh-CN`, `zh-Hans*`, `zh-SG`, and plain `zh` use Simplified Chinese; Traditional Chinese (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant*`) and all other languages fall back to English because there is no Traditional Chinese catalogue. The choice is saved as `UiLanguage`. The published v0.2.0 download predates the language selector and is English-only; build from the current source to get the switch. This README is available in English and Simplified Chinese.
+> The application UI can be switched at runtime from the **Language** selector: **Auto (system)**, **简体中文**, or **English**. Auto follows the Windows user display language: `zh-CN`, `zh-Hans*`, `zh-SG`, and plain `zh` use Simplified Chinese; Traditional Chinese (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant*`) and all other languages fall back to English because there is no Traditional Chinese catalogue. The choice is saved as `UiLanguage`. The choice is saved as `UiLanguage`. The published v0.2.1 download includes the language selector. This README is available in English and Simplified Chinese.
 
 ## Requirements
 
@@ -90,7 +90,7 @@ flowchart TD
 - **Hotkey ownership is not checked.** The app does not check whether `RegisterHotKey` succeeded. If another program already owns `Ctrl+Shift+D`, the hotkey does nothing and shows no error; use the checkbox or tray menu.
 - **Keep-awake is a request.** It asks Windows to keep the system and display awake. It does not change power plans or override Windows policies, lid-close actions, or sleep-button settings.
 - **No auto-start, updater, per-monitor dim, or Traditional Chinese UI.** The in-app **Language** selector changes the UI at runtime (Auto / 简体中文 / English). Auto reads the Windows user display language (not the regional format): `zh-CN`, `zh-Hans*`, `zh-SG`, and `zh` show Simplified Chinese; `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant*`, and every other language fall back to English because there is no Traditional Chinese catalogue. Auto is evaluated at startup and when you select Auto again; the app does not watch for system language changes while running. There is no installer or code signing; settings are plain JSON.
-- **Testing status.** There is no automated WinForms UI test suite. A zero-dependency pure-logic check project, `tests\UiStrings.Checks`, covers catalogue completeness, placeholder parity, language resolution, settings normalization, legacy `settings.json` compatibility, and source guards (for example, that switching language never calls `ApplyDim()`). The 2026-05-07 handoff records a successful `dotnet build` and publish and a started EXE that stayed responsive; it did not re-verify **Night 75%**, per-monitor DDC/CI writes, or hardware restore by hand. The UI language work was verified only by `dotnet build` and those logic checks: the live window, tray menu, runtime language switch, DPI layout, and real display dimming were not smoke-tested for this change. Treat hardware brightness as experimental. No real screenshot is included in this repository; the image at the top is the app icon.
+- **Testing status.** There is no automated WinForms UI test suite. A zero-dependency pure-logic check project, `tests\UiStrings.Checks`, covers catalogue completeness, placeholder parity, language resolution, settings normalization, legacy `settings.json` compatibility, and source guards (for example, that switching language never calls `ApplyDim()`). The 2026-05-07 handoff records a successful `dotnet build` and publish and a started EXE that stayed responsive; it did not re-verify **Night 75%**, per-monitor DDC/CI writes, or hardware restore by hand. The 2026-12-25 v0.2.1 release run re-ran the checks with `UiStrings.Checks: 23 passed, 0 failed` and smoke-tested the real window: the built EXE ran with a live, responding window for 30+ minutes, and a UI-automation dump confirmed the runtime language selector and localized labels (Simplified Chinese UI on a zh-CN system, a `3 Windows screens` status). Per-monitor DDC/CI hardware writes, **Night 75%** overlay dimming, and hardware restore are still not re-verified by hand. Treat hardware brightness as experimental. No real screenshot is included in this repository; the image at the top is the app icon.
 
 ## Build from source
 
@@ -104,7 +104,7 @@ dotnet run --project .\tests\UiStrings.Checks\UiStrings.Checks.csproj -c Release
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=false
 ```
 
-The clone command checks out the default branch (current source). The executable is written to `bin\Release\net8.0-windows\win-x64\publish\NightRunDimmer.exe`. The publish command matches the repository and produces a framework-dependent single file, so the target machine needs the .NET 8 Desktop Runtime. The published v0.2.0 asset is self-contained instead and was built from the `v0.2.0` tag, which predates the language selector; add `--branch v0.2.0` to the clone command to reproduce that older source. The check project has no NuGet dependencies, does not start the GUI or touch displays, prints `UiStrings.Checks: N passed, 0 failed`, and exits non-zero on any failure.
+The clone command checks out the default branch (current source). The executable is written to `bin\Release\net8.0-windows\win-x64\publish\NightRunDimmer.exe`. The publish command matches the repository and produces a framework-dependent single file, so the target machine needs the .NET 8 Desktop Runtime. The published v0.2.1 asset is self-contained instead and was built from the `v0.2.1` tag, which includes the language selector; add `--branch v0.2.0` to the clone command to reproduce the older English-only source. The check project has no NuGet dependencies, does not start the GUI or touch displays, prints `UiStrings.Checks: N passed, 0 failed`, and exits non-zero on any failure.
 
 The app icon is generated from `tools\Generate-AppIcon.ps1`; outputs go to `assets\`:
 
@@ -116,11 +116,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Generate-AppIcon
 
 - **Uninstall.** Uncheck **Hardware DDC/CI**, uncheck **Keep system awake**, click **Restore**, wait for its status line, then **Exit**. Delete the extracted folder and any desktop shortcut you made, then delete `%AppData%\NightRunDimmer\` to remove saved settings; if you keep the settings file, the saved options apply again if the app is run later. There is no installer, uninstall entry, or auto-start entry to remove.
 - **Reset settings.** Exit the app, then delete `%AppData%\NightRunDimmer\settings.json`. The next launch starts with defaults: slider 65%, all options off.
-- **Rollback.** v0.2.0 is the only published release and asset, so there is no older release to downgrade to. To undo an experiment, use **Restore**, exit, and delete the folder and settings file. To return to v0.2.0 later, download the ZIP again.
+- **Rollback.** v0.2.1 is the latest release. To undo an experiment, use **Restore**, exit, and delete the folder and settings file. To downgrade to the older English-only build, download the v0.2.0 ZIP from the release page.
 
 ## Help and contributing
 
-- **Issues:** [github.com/huaidj/night-run-dimmer/issues](https://github.com/huaidj/night-run-dimmer/issues). Include the app version (`0.2.0`), Windows version, number of screens, whether DDC/CI was enabled (and the monitor model), steps, and the status-line text. Remove personal data and private paths from screenshots and logs.
+- **Issues:** [github.com/huaidj/night-run-dimmer/issues](https://github.com/huaidj/night-run-dimmer/issues). Include the app version (`0.2.1`), Windows version, number of screens, whether DDC/CI was enabled (and the monitor model), steps, and the status-line text. Remove personal data and private paths from screenshots and logs.
 - **Contributing:** The source is in `MainForm.cs`, `UiStrings.cs` (UI text catalogue and language preference rules), `OverlayManager.cs`, `DimOverlayForm.cs`, `MonitorBrightnessService.cs`, `PowerManager.cs`, `AppSettings.cs`, and `Program.cs`; pure-logic checks live in `tests\UiStrings.Checks`. Keep DDC/CI opt-in and hardware writes debounced in the background, and put user-visible text in `UiStrings.cs` in both languages. Do not commit `bin/`, `obj/`, or `release/` (they are ignored). Open an issue before changing behavior or UI text. See [CHANGELOG.md](CHANGELOG.md) and the maintainer handoff [HANDOFF_20260507.md](HANDOFF_20260507.md) (Chinese) for background and known gaps.
 
 ## License and credits

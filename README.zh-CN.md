@@ -1,12 +1,12 @@
 # Night Run Dimmer
 
-[English](README.md) · 简体中文 · [下载 v0.2.0](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.0/NightRunDimmer-v0.2.0-win-x64.zip) · [发行页面](https://github.com/huaidj/night-run-dimmer/releases/tag/v0.2.0)
+[English](README.md) · 简体中文 · [下载 v0.2.1](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) · [发行页面](https://github.com/huaidj/night-run-dimmer/releases/tag/v0.2.1)
 
 ![Night Run Dimmer 应用图标](assets/AppIcon.png)
 
 **给夜间长时间运行 AI 或 agent 任务的 Windows 用户：调暗每一块已连接的屏幕，并让电脑保持唤醒。**
 
-版本 `0.2.0` · Windows 10/11 x64 · MIT 许可
+版本 `0.2.1` · Windows 10/11 x64 · MIT 许可
 
 ```mermaid
 flowchart TD
@@ -27,12 +27,12 @@ flowchart TD
 
 | 平台 | 发行文件 | 大小 | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10/11 x64 | [NightRunDimmer-v0.2.0-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.0/NightRunDimmer-v0.2.0-win-x64.zip) | 60.9 MiB | `b10227bab496b63032b50955e6c5c5b7f43d27fae36105e1b6f6b2b1f3415675` |
+| Windows 10/11 x64 | [NightRunDimmer-v0.2.1-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) | 59 MiB | `1cea207620aedc5fd8679a6165fd403ca0badc5ae83d1bc4a15b2779a9c88ee7` |
 
 1. 下载 ZIP，可选校验：
 
    ```powershell
-   Get-FileHash .\NightRunDimmer-v0.2.0-win-x64.zip -Algorithm SHA256
+   Get-FileHash .\NightRunDimmer-v0.2.1-win-x64.zip -Algorithm SHA256
    ```
 
    输出应与上表的 SHA-256 一致。
@@ -41,7 +41,7 @@ flowchart TD
 3. 窗口打开后托盘会出现图标。使用全新的设置文件时，视觉调暗、DDC/CI 和保持唤醒都处于关闭状态。点击 **Night 75%**（简体中文界面为 **夜间 75%**）：所有已连接屏幕盖上 75% 的黑色遮罩，状态栏显示 `Visual dim applies to N screen(s). Hardware DDC/CI is off.`（简体中文界面显示 `视觉调暗已应用于 N 个屏幕。硬件 DDC/CI 已关闭。`），程序开始让系统保持唤醒。点击 **Restore**（**恢复**）移除遮罩并解除保持唤醒；用 **Exit**（**退出**）退出。
 
 > [!NOTE]
-> 程序界面可在 **语言** 下拉框中即时切换：**自动（跟随系统）**、**简体中文**、**English**。“自动”按 Windows 用户显示语言解析：`zh-CN`、`zh-Hans*`、`zh-SG` 与 `zh` 使用简体中文；繁体中文（`zh-TW`、`zh-HK`、`zh-MO`、`zh-Hant*`）及其他所有语言因为没有繁体中文目录而回退到 English。选择保存在 `UiLanguage` 字段中。已发布的 v0.2.0 下载包早于语言选择器，界面只有英文；要使用语言切换请从当前源码构建。本文档提供英文和简体中文两个版本。
+> 程序界面可在 **语言** 下拉框中即时切换：**自动（跟随系统）**、**简体中文**、**English**。“自动”按 Windows 用户显示语言解析：`zh-CN`、`zh-Hans*`、`zh-SG` 与 `zh` 使用简体中文；繁体中文（`zh-TW`、`zh-HK`、`zh-MO`、`zh-Hant*`）及其他所有语言因为没有繁体中文目录而回退到 English。选择保存在 `UiLanguage` 字段中。已发布的 v0.2.1 下载包包含语言选择器。本文档提供英文和简体中文两个版本。
 
 ## 系统要求
 
@@ -92,7 +92,7 @@ flowchart TD
 - **不检查快捷键是否注册成功。** 程序没有检查 `RegisterHotKey` 的返回值。如果 `Ctrl+Shift+D` 已被其他程序占用，这个快捷键会静默失效且不报错；请改用复选框或托盘菜单。
 - **保持唤醒只是请求。** 它请求 Windows 保持系统和显示器唤醒，不会更改电源计划，也不会覆盖系统策略、合盖动作或睡眠按钮设置。
 - **没有开机自启、自动更新、分屏调暗或繁体中文界面。** 界面内的 **Language**（**语言**）下拉框支持运行时切换（自动 / 简体中文 / English）。“自动”读取 Windows 用户显示语言（不是区域格式）：`zh-CN`、`zh-Hans*`、`zh-SG` 与 `zh` 显示简体中文；`zh-TW`、`zh-HK`、`zh-MO`、`zh-Hant*` 及其他所有语言因为没有繁体中文目录而回退到 English。“自动”只在启动时和重新选择“自动”时求值；程序运行期间不监听系统语言变化。没有安装包，也没有代码签名；设置是纯 JSON。
-- **测试状态。** 仓库没有自动化 WinForms 界面测试。新增了零 NuGet 依赖的纯逻辑检查工程 `tests\UiStrings.Checks`，覆盖目录完整性、占位符一致性、语言解析、设置归一化、旧 `settings.json` 兼容性，以及源码守卫（例如切换语言绝不调用 `ApplyDim()`）。2026-05-07 的交接文档记录了 `dotnet build` 和发布成功，以及启动后的 EXE 保持响应；但接手阶段没有再次手动验证 **Night 75%**、逐台 DDC/CI 写入或硬件恢复。本次界面语言改动只通过了 `dotnet build` 与上述逻辑检查：实际窗口、托盘菜单、运行时切换、DPI 布局和真实屏幕调暗都没有做冒烟测试。请把硬件亮度视为实验性功能。仓库没有真实截图，文首图片只是应用图标。
+- **测试状态。** 仓库没有自动化 WinForms 界面测试。新增了零 NuGet 依赖的纯逻辑检查工程 `tests\UiStrings.Checks`，覆盖目录完整性、占位符一致性、语言解析、设置归一化、旧 `settings.json` 兼容性，以及源码守卫（例如切换语言绝不调用 `ApplyDim()`）。2026-05-07 的交接文档记录了 `dotnet build` 和发布成功，以及启动后的 EXE 保持响应；但接手阶段没有再次手动验证 **Night 75%**、逐台 DDC/CI 写入或硬件恢复。2026-12-25 的 v0.2.1 发行流程重新跑过检查（`UiStrings.Checks: 23 passed, 0 failed`）并做了真窗口冒烟：构建出的 EXE 以响应正常的窗口连续运行 30 分钟以上，UI 自动化导出确认了运行时语言选择器与本地化文案（zh-CN 系统上界面为简体中文，状态栏显示「3 个 Windows 屏幕」）。逐台 DDC/CI 硬件写入、**Night 75%** 覆盖层调暗与硬件恢复仍未人工复核。请把硬件亮度视为实验性功能。仓库没有真实截图，文首图片只是应用图标。
 
 ## 从源码构建
 
@@ -106,7 +106,7 @@ dotnet run --project .\tests\UiStrings.Checks\UiStrings.Checks.csproj -c Release
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:PublishReadyToRun=false
 ```
 
-克隆命令会检出默认分支（当前源码）。可执行文件输出到 `bin\Release\net8.0-windows\win-x64\publish\NightRunDimmer.exe`。该发布命令与仓库一致，生成框架依赖的单文件，运行它的机器需要 .NET 8 Desktop Runtime；v0.2.0 的发行文件则是自包含构建，由 `v0.2.0` 标签构建，早于语言选择器；要复现那份旧源码，在克隆命令中加 `--branch v0.2.0`。检查工程没有 NuGet 依赖，不启动界面也不接触显示器，通过时打印 `UiStrings.Checks: N passed, 0 failed`，任一检查失败则以非零退出码结束。
+克隆命令会检出默认分支（当前源码）。可执行文件输出到 `bin\Release\net8.0-windows\win-x64\publish\NightRunDimmer.exe`。该发布命令与仓库一致，生成框架依赖的单文件，运行它的机器需要 .NET 8 Desktop Runtime；v0.2.1 的发行文件则是自包含构建，由 `v0.2.1` 标签构建，包含语言选择器；要复现旧版纯英文源码，在克隆命令中加 `--branch v0.2.0`。检查工程没有 NuGet 依赖，不启动界面也不接触显示器，通过时打印 `UiStrings.Checks: N passed, 0 failed`，任一检查失败则以非零退出码结束。
 
 应用图标由 `tools\Generate-AppIcon.ps1` 生成，输出到 `assets\`：
 
@@ -118,11 +118,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Generate-AppIcon
 
 - **卸载。** 取消勾选 **Hardware DDC/CI** 和 **Keep system awake**，点 **Restore**，等状态栏给出结果，然后 **Exit**。删除解压出的目录（以及你创建的桌面快捷方式）；要移除保存的设置，再删除 `%AppData%\NightRunDimmer\`。如果保留设置文件，之后再次运行程序时这些选项会重新生效。没有安装包、卸载登记项或开机自启项需要处理。
 - **重置设置。** 退出程序后删除 `%AppData%\NightRunDimmer\settings.json`。下次启动恢复默认值：滑块 65%，所有选项关闭。
-- **回退。** v0.2.0 是唯一已发布的版本和发行文件，没有更早的 release 可以降级。要撤销一次尝试，用 **Restore**、退出，然后删除目录和设置文件；之后想回到 v0.2.0，重新下载 ZIP 即可。
+- **回退。** v0.2.1 是最新版本。要撤销一次尝试，用 **Restore**、退出，然后删除目录和设置文件；要降级到旧版纯英文构建，从发行页面重新下载 v0.2.0 的 ZIP 即可。
 
 ## 帮助与贡献
 
-- **问题反馈：** [github.com/huaidj/night-run-dimmer/issues](https://github.com/huaidj/night-run-dimmer/issues)。请附上程序版本（`0.2.0`）、Windows 版本、屏幕数量、是否启用 DDC/CI（以及显示器型号）、操作步骤和状态栏文字。截图和日志中请去掉个人信息和私有路径。
+- **问题反馈：** [github.com/huaidj/night-run-dimmer/issues](https://github.com/huaidj/night-run-dimmer/issues)。请附上程序版本（`0.2.1`）、Windows 版本、屏幕数量、是否启用 DDC/CI（以及显示器型号）、操作步骤和状态栏文字。截图和日志中请去掉个人信息和私有路径。
 - **参与贡献：** 源码在 `MainForm.cs`、`UiStrings.cs`（界面文本目录与语言偏好规则）、`OverlayManager.cs`、`DimOverlayForm.cs`、`MonitorBrightnessService.cs`、`PowerManager.cs`、`AppSettings.cs` 和 `Program.cs`；纯逻辑检查在 `tests\UiStrings.Checks`。请保持 DDC/CI 默认关闭、硬件写入在后台防抖执行，并把界面文字以两种语言放进 `UiStrings.cs`。不要提交 `bin/`、`obj/` 或 `release/`（已被忽略）。改动行为或界面文字前请先开 issue。背景和已知缺口见 [CHANGELOG.md](CHANGELOG.md) 和维护者交接文档 [HANDOFF_20260507.md](HANDOFF_20260507.md)。
 
 ## 许可与署名
