@@ -19,6 +19,7 @@ internal enum UiTextKey
     HardwareOption,
     KeepAwakeOption,
     Ready,
+    SettingsSaveFailed,
     ButtonNight75,
     ButtonRestore,
     ButtonExit,
@@ -65,6 +66,9 @@ internal static class UiStrings
             [UiTextKey.HardwareOption] = ("Hardware DDC/CI", "硬件 DDC/CI"),
             [UiTextKey.KeepAwakeOption] = ("Keep system awake", "保持系统唤醒"),
             [UiTextKey.Ready] = ("Ready.", "就绪。"),
+            [UiTextKey.SettingsSaveFailed] =
+                ("Settings could not be saved. Changes apply to this session only.",
+                    "设置无法保存。更改仅在本次会话生效。"),
             [UiTextKey.ButtonNight75] = ("Night 75%", "夜间 75%"),
             [UiTextKey.ButtonRestore] = ("Restore", "恢复"),
             [UiTextKey.ButtonExit] = ("Exit", "退出"),

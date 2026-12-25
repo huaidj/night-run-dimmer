@@ -276,6 +276,83 @@ internal static class Program
             }
         });
 
+        Check("AppSettings: Save creates the directory, writes valid JSON, and leaves no temp files", () =>
+        {
+            var root = TempPath();
+            try
+            {
+                var path = Path.Combine(root, "nested", "settings.json");
+                var settings = new AppSettings(path)
+                {
+                    DimPercent = 42,
+                    VisualDimEnabled = true,
+                    UiLanguage = " EN ",
+                };
+                True(settings.Save(), "Save should succeed");
+                True(settings.LastSaveError is null, "LastSaveError should clear after success");
+                True(File.Exists(path), "settings.json was not written");
+
+                var loaded = AppSettings.Load(path);
+                Equal(42, loaded.DimPercent, "reloaded DimPercent");
+                Equal(true, loaded.VisualDimEnabled, "reloaded VisualDimEnabled");
+                Equal("en", loaded.UiLanguage, "reloaded UiLanguage");
+                Equal(1, Directory.GetFiles(Path.GetDirectoryName(path)!).Length, "temp files left behind");
+            }
+            finally
+            {
+                DeleteTempPath(root);
+            }
+        });
+
+        Check("AppSettings: read-only target fails safely, preserves the old file, and later saves recover", () =>
+        {
+            var root = TempPath();
+            var path = Path.Combine(root, "settings.json");
+            try
+            {
+                Directory.CreateDirectory(root);
+                var original = new AppSettings(path) { DimPercent = 12 };
+                True(original.Save(), "initial Save should succeed");
+                File.SetAttributes(path, FileAttributes.ReadOnly);
+
+                var blocked = new AppSettings(path) { DimPercent = 83 };
+                True(!blocked.Save(), "Save to a read-only target must report failure");
+                True(blocked.LastSaveError is UnauthorizedAccessException or IOException,
+                    $"unexpected error {blocked.LastSaveError?.GetType().Name ?? "<null>"}");
+                Equal(12, AppSettings.Load(path).DimPercent, "existing settings were overwritten");
+                Equal(1, Directory.GetFiles(root).Length, "temp files left behind");
+
+                File.SetAttributes(path, FileAttributes.Normal);
+                blocked.DimPercent = 84;
+                True(blocked.Save(), "Save after restoring write access should succeed");
+                True(blocked.LastSaveError is null, "error should clear after recovery");
+                Equal(84, AppSettings.Load(path).DimPercent, "recovered DimPercent");
+            }
+            finally
+            {
+                if (File.Exists(path)) File.SetAttributes(path, FileAttributes.Normal);
+                DeleteTempPath(root);
+            }
+        });
+
+        Check("AppSettings: an unusable settings directory fails safely", () =>
+        {
+            var root = TempPath();
+            try
+            {
+                Directory.CreateDirectory(root);
+                var blocker = Path.Combine(root, "not-a-directory");
+                File.WriteAllText(blocker, "x");
+                var blocked = new AppSettings(Path.Combine(blocker, "settings.json")) { DimPercent = 55 };
+                True(!blocked.Save(), "Save under a file path must report failure");
+                True(blocked.LastSaveError is not null, "failure should be recorded");
+            }
+            finally
+            {
+                DeleteTempPath(root);
+            }
+        });
+
         Check("source guard: MainForm.cs has no CJK text and no legacy hardcoded UI literals", () =>
         {
             var source = ReadRepoFile("MainForm.cs");
@@ -378,6 +455,23 @@ internal static class Program
     private static string Describe(string? value)
     {
         return value is null ? "<null>" : $"'{value}'";
+    }
+
+    private static string TempPath()
+    {
+        return Path.Combine(Path.GetTempPath(), "nrd-checks-" + Guid.NewGuid().ToString("N"));
+    }
+
+    private static void DeleteTempPath(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+        }
+        catch
+        {
+            // Best-effort cleanup of test artifacts.
+        }
     }
 
     private static string RepoRoot([CallerFilePath] string sourceFile = "")

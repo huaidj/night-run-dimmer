@@ -41,6 +41,8 @@ internal sealed class MainForm : Form
     private bool hardwareApplyRunning;
     private int pendingHardwareBrightness;
     private bool allowClose;
+    private bool initialized;
+    private bool settingsSaveFailed;
 
     public MainForm()
     {
@@ -79,10 +81,12 @@ internal sealed class MainForm : Form
         {
             settingsSaveTimer.Stop();
             settings.Save();
+            UpdateSettingsSaveState();
         };
 
         RefreshMonitorStatus();
         ApplyDim();
+        initialized = true;
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -341,6 +345,7 @@ internal sealed class MainForm : Form
         uiLanguage = UiPreference.Resolve(settings.UiLanguage);
         ApplyUiLanguage();
         settings.Save();
+        UpdateSettingsSaveState();
     }
 
     /// <summary>
@@ -431,8 +436,17 @@ internal sealed class MainForm : Form
         settings.VisualDimEnabled = overlayCheck.Checked;
         settings.HardwareBrightnessEnabled = hardwareCheck.Checked;
         settings.PreventSleepEnabled = preventSleepCheck.Checked;
-        settingsSaveTimer.Stop();
-        settingsSaveTimer.Start();
+        if (initialized)
+        {
+            settingsSaveTimer.Stop();
+            settingsSaveTimer.Start();
+        }
+        else
+        {
+            // Building the form raises CheckedChanged while loading saved state.
+            // Do not write that state back until the user actually changes something.
+            settingsSaveTimer.Stop();
+        }
     }
 
     private void RestoreAll()
@@ -484,13 +498,26 @@ internal sealed class MainForm : Form
 
     private void RenderStatus()
     {
-        statusLabel.Text = statusKind switch
+        var status = statusKind switch
         {
             StatusKind.VisualDimOn => T(UiTextKey.DimOnStatus, Screen.AllScreens.Length, RenderHardwareStatus()),
             StatusKind.VisualDimOff => T(UiTextKey.DimOffStatus, RenderHardwareStatus()),
             StatusKind.Restoring => T(UiTextKey.Restoring),
             _ => T(UiTextKey.Ready),
         };
+        if (settingsSaveFailed)
+        {
+            status = $"{status} {T(UiTextKey.SettingsSaveFailed)}";
+        }
+        statusLabel.Text = status;
+    }
+
+    private void UpdateSettingsSaveState()
+    {
+        var failed = settings.LastSaveError is not null;
+        if (settingsSaveFailed == failed) return;
+        settingsSaveFailed = failed;
+        RenderStatus();
     }
 
     private string RenderHardwareStatus()
