@@ -27,7 +27,7 @@ flowchart TD
 
 | Platform | Release asset | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10/11 x64 | [NightRunDimmer-v0.2.1-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) | 59 MiB | `1cea207620aedc5fd8679a6165fd403ca0badc5ae83d1bc4a15b2779a9c88ee7` |
+| Windows 10/11 x64 | [NightRunDimmer-v0.2.1-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) | 59 MiB | `46f38e2bac463db465a23768aa31976f46d462ab92191492e52ffb036441ada2` |
 
 1. Download the ZIP and optionally verify it:
 
@@ -37,7 +37,7 @@ flowchart TD
 
    The output should match the SHA-256 above.
 
-2. Extract the ZIP to any folder and run `NightRunDimmer.exe` from it. There is no installer; the release EXE is a self-contained .NET 8 single-file build, so no separate .NET install is needed. It is not code-signed, so Windows SmartScreen may warn. The ZIP also contains `README.md` and `LICENSE`.
+2. Extract the ZIP to any folder and run `NightRunDimmer.exe` from it. There is no installer; the release EXE is a self-contained .NET 8 single-file build, so no separate .NET install is needed. It is not code-signed, so Windows SmartScreen may warn. The ZIP also contains `LICENSE` and `CHANGELOG.md`.
 3. The window opens with a tray icon. With a fresh settings file, visual dim, DDC/CI, and keep-awake start off. Click **Night 75%**: every connected screen gets a 75% black overlay, the status line shows `Visual dim applies to N screen(s). Hardware DDC/CI is off.`, and the app starts keeping the system awake. Click **Restore** to remove the overlay and release keep-awake; use **Exit** to quit.
 
 > [!NOTE]

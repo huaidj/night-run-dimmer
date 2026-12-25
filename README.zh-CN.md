@@ -27,7 +27,7 @@ flowchart TD
 
 | 平台 | 发行文件 | 大小 | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10/11 x64 | [NightRunDimmer-v0.2.1-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) | 59 MiB | `1cea207620aedc5fd8679a6165fd403ca0badc5ae83d1bc4a15b2779a9c88ee7` |
+| Windows 10/11 x64 | [NightRunDimmer-v0.2.1-win-x64.zip](https://github.com/huaidj/night-run-dimmer/releases/download/v0.2.1/NightRunDimmer-v0.2.1-win-x64.zip) | 59 MiB | `46f38e2bac463db465a23768aa31976f46d462ab92191492e52ffb036441ada2` |
 
 1. 下载 ZIP，可选校验：
 
@@ -37,7 +37,7 @@ flowchart TD
 
    输出应与上表的 SHA-256 一致。
 
-2. 解压到任意目录，运行其中的 `NightRunDimmer.exe`。没有安装包；发行版 EXE 是自带 .NET 8 运行时的单文件构建，不需要另外安装 .NET。它没有代码签名，Windows SmartScreen 可能提示。ZIP 里还包含 `README.md` 和 `LICENSE`。
+2. 解压到任意目录，运行其中的 `NightRunDimmer.exe`。没有安装包；发行版 EXE 是自带 .NET 8 运行时的单文件构建，不需要另外安装 .NET。它没有代码签名，Windows SmartScreen 可能提示。ZIP 里还包含 `LICENSE` 和 `CHANGELOG.md`。
 3. 窗口打开后托盘会出现图标。使用全新的设置文件时，视觉调暗、DDC/CI 和保持唤醒都处于关闭状态。点击 **Night 75%**（简体中文界面为 **夜间 75%**）：所有已连接屏幕盖上 75% 的黑色遮罩，状态栏显示 `Visual dim applies to N screen(s). Hardware DDC/CI is off.`（简体中文界面显示 `视觉调暗已应用于 N 个屏幕。硬件 DDC/CI 已关闭。`），程序开始让系统保持唤醒。点击 **Restore**（**恢复**）移除遮罩并解除保持唤醒；用 **Exit**（**退出**）退出。
 
 > [!NOTE]
